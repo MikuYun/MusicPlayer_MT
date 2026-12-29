@@ -22,8 +22,9 @@ class PreferenceUtil {
     return this.dataPerference?.getSync(key, "")
   }
 
-  put(key: string, value: preferences.ValueType) {
-    this.dataPerference?.put(key, value)
+  put(key: string, value: preferences.ValueType): void {
+    // 收藏操作后页面会立即从缓存重读列表。
+    this.dataPerference?.putSync(key, value)
     this.flush()
   }
 
@@ -32,8 +33,12 @@ class PreferenceUtil {
     this.flush()
   }
 
-  flush() {
-    this.dataPerference?.flushSync();
+  async flush(): Promise<void> {
+    try {
+      await this.dataPerference?.flush()
+    } catch (error) {
+      console.error('首选项持久化失败:', error)
+    }
   }
 
   // 获取收藏歌曲的rid列表
